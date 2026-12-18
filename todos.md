@@ -7,6 +7,8 @@
 - Further steps: create UI for frontend ingestion, give it functionality to request status updates every 1-2 second
 
 - Support local ai models as far as frontend entering goes, should be fine honestly on the backend as long as it's openai formatted
+
+- Run the ollama check on startup
         
 
 !TODO! Need to have better filtration for chat vs. embedding models

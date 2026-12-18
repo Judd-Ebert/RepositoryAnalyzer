@@ -1,3 +1,8 @@
+---
+name: desktop-app-plan
+description: desktop-app-plan
+disable-model-invocation: true
+---
 # Desktop-First MVP Plan
 
 Date: 2026-04-28

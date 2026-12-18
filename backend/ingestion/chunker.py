@@ -108,18 +108,29 @@ CHUNK_OVERLAP = 64
 
 def walk_through_files(root_path: str):
     file_paths = []
+    print(f"[INGEST][CHUNK] Walking repository: {root_path}", flush=True)
+    skipped_directories = 0
     for directorypath, directorynames, filenames in os.walk(root_path):
+        skipped_directories += sum(1 for d in directorynames if d in unsupported_directory_types)
         directorynames[:] = [d for d in directorynames if d not in unsupported_directory_types]
         for file_path in filenames:
             if os.path.splitext(file_path)[1] not in unsupported_file_types:
                 file_paths.append(os.path.join(directorypath, file_path)) 
+            else:
+                print(f"[INGEST][CHUNK] Skipping unsupported file: {os.path.join(directorypath, file_path)}", flush=True)
+    print(f"[INGEST][CHUNK] Discovered {len(file_paths)} candidate files; skipped {skipped_directories} directories", flush=True)
     return file_paths
 
 def chunk_file(file_path: str) -> list[dict]:
+    print(f"[INGEST][CHUNK] Processing file: {file_path}", flush=True)
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             text = f.read()
-    except UnicodeDecodeError:
+    except UnicodeDecodeError as exc:
+        print(f"[INGEST][CHUNK] Skipping non-UTF-8 file {file_path}: {exc}", flush=True)
+        return []
+    except OSError as exc:
+        print(f"[INGEST][CHUNK] Could not read file {file_path}: {exc}", flush=True)
         return []
     indexed_chunks = []
     suffix = os.path.splitext(file_path)[1].lstrip(".")
@@ -139,11 +150,14 @@ def chunk_file(file_path: str) -> list[dict]:
             "language": file_language,
             "start_line": start_line
         })
+    print(f"[INGEST][CHUNK] Created {len(indexed_chunks)} chunks from {file_path} ({len(text)} chars, language={file_language})", flush=True)
     return indexed_chunks
     
 def chunk_repository(root_path: str):
+    print("[INGEST][CHUNK] Starting repository chunking", flush=True)
     chunks = []
     paths = walk_through_files(root_path)
     for path in paths:
         chunks.extend(chunk_file(path))
+    print(f"[INGEST][CHUNK] Repository chunking complete: {len(chunks)} chunks from {len(paths)} candidate files", flush=True)
     return chunks

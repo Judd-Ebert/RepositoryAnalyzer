@@ -163,6 +163,7 @@ def create_job(job_id: str, github_url: str, status: str = "queued") -> None:
         connection.close()
 
 def update_job_status(job_id: str, stage: str, status: str, error_code: Optional[str] = None, error_message: Optional[str] = None) -> None:
+    print(f"[DB][JOB] Updating job {job_id} status to {status} at stage {stage}", flush=True)
     connection = get_connection()
     cursor = connection.cursor()
 

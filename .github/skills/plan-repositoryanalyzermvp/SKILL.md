@@ -1,3 +1,8 @@
+---
+name: plan-repositoryanalyzermvp
+description: plan-repositoryAnalyzerMvp
+disable-model-invocation: true
+---
 # Plan: Repository Analyzer MVP (RAG Q&A)
 
 **TL;DR** — Python FastAPI backend with a CLI-first interface. Ingests a GitHub repo, chunks code with language awareness, embeds with OpenAI, stores in a local FAISS index, then answers questions by retrieving top-k chunks and prompting GPT-4o-mini. Clean 4-phase build: ingestion → Q&A → CLI → API.

@@ -110,38 +110,50 @@ def validate_embedding_access(api_key: Optional[str], model: str, provider: str,
 def process_repo_task(github_url: str, job_id: str, request: ImportRequest):
     """Clones, chunks, embeds, and indexes a repo URL"""
     local_path = None
+    print(f"[INGEST][JOB] Starting job {job_id} for {github_url}", flush=True)
 
     try:
         #Status = Importing
         update_job_status(job_id, status="running", stage="importing")
+        print(f"[INGEST][JOB] Job {job_id} stage=importing", flush=True)
         local_path = clone_repo(github_url)
         
         #Status = Chunking
         update_job_status(job_id, status="running", stage="chunking")
+        print(f"[INGEST][JOB] Job {job_id} stage=chunking", flush=True)
         chunks = chunk_repository(local_path)
         if not chunks:
             update_job_status(job_id, status="running", stage="failed", error_message="No text chunks were created from the repository.")
             logging.error("Text chunks not found")
+            print(f"[INGEST][JOB] Job {job_id} failed: no text chunks created", flush=True)
             return
+        print(f"[INGEST][JOB] Job {job_id} created {len(chunks)} chunks", flush=True)
         
         #Status = Embedding
         update_job_status(job_id, status="running", stage="embedding")
+        print(f"[INGEST][JOB] Job {job_id} stage=embedding", flush=True)
         chunks = embed_chunks(chunks, request)
 
         #Status = Indexing
         update_job_status(job_id, status="running", stage="indexing")
+        print(f"[INGEST][JOB] Job {job_id} stage=indexing", flush=True)
         repo_id = build_index(chunks, github_url)
+        print(f"[INGEST][JOB] Job {job_id} created repo_id={repo_id}", flush=True)
         
     except Exception as e:
         logging.error(f"Failed to ingest {github_url}: {e}")
         update_job_status(job_id, status="failed", stage="failed", error_message=str(e))  # Update job status on failure
+        print(f"[INGEST][JOB] Job {job_id} failed: {type(e).__name__}: {e}", flush=True)
         return
     finally:
         if local_path:
+            print(f"[INGEST][JOB] Cleaning temporary clone: {local_path}", flush=True)
             shutil.rmtree(local_path, ignore_errors=True) #Deletes copied files
+            print(f"[INGEST][JOB] Temporary clone removed: {local_path}", flush=True)
     
     #Status = Completed
     update_job_status(job_id, status="completed", stage="completed")
+    print(f"[INGEST][JOB] Job {job_id} completed", flush=True)
 
 
 # ** Routes
