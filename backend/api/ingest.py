@@ -197,7 +197,7 @@ async def ingest(request: ImportRequest, background_tasks: BackgroundTasks):
     create_job(job_id, github_url, "queued")
     
     background_tasks.add_task(process_repo_task, github_url, job_id, request)
-    
+    print("[INGEST][JOB] Background task added for job_id:", job_id, flush=True)
     return {"message": "Ingestion started", "url": github_url, "job_id": job_id} 
 
 

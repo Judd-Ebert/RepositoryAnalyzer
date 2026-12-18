@@ -9,7 +9,7 @@ export function Loading() {
   const jobId = job.job_id;
   const githubUrl = job.github_url;
   async function fetchJobStatus(jobId: string) {
-    const response = await fetch("http://127.0.0.1:8000/job_status", {
+    const response = await fetch("http://127.0.0.1:8000/jobs/" + jobId, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
