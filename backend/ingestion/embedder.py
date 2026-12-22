@@ -83,18 +83,6 @@ def embed_chunks(chunks: list[dict], request: ImportRequest) -> list[dict]:
         flush=True,
     )
     return chunks
-
-
-
-
-    sliced_chunks = [list(islice(iterator, CHUNKS_PER_CALL)) for _ in range((len(chunks) + CHUNKS_PER_CALL - 1) // CHUNKS_PER_CALL)] # range logic ensures incomplete chunks will be included
-    print(f"[INGEST][EMBED] Split chunks into {len(sliced_chunks)} batches of up to {CHUNKS_PER_CALL}", flush=True)
-    for batch_number, batch in enumerate(sliced_chunks, start=1):
-        print(f"[INGEST][EMBED] Embedding batch {batch_number}/{len(sliced_chunks)} ({len(batch)} chunks)", flush=True)
-        call_api_batch(batch, request.embedding_provider, request.embedding_model, request.embedding_key)
-    embedded_count = sum(1 for chunk in chunks if "embedding" in chunk)
-    print(f"[INGEST][EMBED] Embedding complete: {embedded_count}/{len(chunks)} chunks embedded", flush=True)
-    return chunks
     
 
 @retry(
