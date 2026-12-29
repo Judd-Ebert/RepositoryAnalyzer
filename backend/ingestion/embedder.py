@@ -18,7 +18,7 @@ from backend.models.schemas import ImportRequest
 load_dotenv()
 
 CHUNKS_PER_CALL = 100
-MAX_CONCURRENT_BATCHES = 10
+MAX_CONCURRENT_BATCHES = 15
 _EMBEDDING_EXECUTOR = ThreadPoolExecutor(
      max_workers=MAX_CONCURRENT_BATCHES
 )

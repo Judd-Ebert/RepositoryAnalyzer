@@ -11,11 +11,9 @@ export function Loading() {
   const [jobStatus, setJobStatus] = useState<{
     status: string;
     stage?: string;
-
   } | null>(null);
 
   useEffect(() => {
-
     let isMounted = true;
     let timeoutId: ReturnType<typeof setTimeout>;
     const fetchJobStatus = async (jobId: string) => {
@@ -30,7 +28,12 @@ export function Loading() {
         const data = await response.json();
         if (!isMounted) return;
         setJobStatus(data);
-        if (data.status === "completed" || data.status === "failed") return;
+        if (data.status === "failed") return;
+        if (data.status === "completed") {
+          navigate("/chat", {
+            state: { job: { job_id: jobId, github_url: githubUrl } },
+          });
+        }
       } catch (error) {
         console.error("Error fetching job status:", error);
       }

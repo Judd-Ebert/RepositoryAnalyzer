@@ -179,23 +179,6 @@ export default function Welcome() {
       setError("An error occurred while starting the ingestion process.");
       return;
     }
-
-    /* if (!response.ok) {
-            const err = await response.json()
-            throw new Error(err?.detail?.message ?? "Ingestion failed :(");
-        }
-        else {
-            console.log("Ingestion started successfully");
-            const data = await response.json();
-            const dataToPass: JobId = {
-                github_url: data.url.trim(),
-                job_id: data.job_id
-            }
-            console.log("Job ID:", dataToPass);
-            navigate("/loading",{state: {job: data}})
-        } */
-
-    // Nav after call
   }
 
   return (

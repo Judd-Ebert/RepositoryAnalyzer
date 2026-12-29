@@ -7,6 +7,12 @@
   min-height: 100vh;
 }
 
+.chat-page {
+  flex-direction: row;
+  display: flex;
+  justify-content: space-around;
+}
+
 .toggle-overlay {
   position: fixed;
   inset: 0;
