@@ -1,20 +1,3 @@
-# Todos.
-- Need to update the job status based on what's going on in the backend in ingest.py. I have the comments where it needs to go now but need to figure out how to update them realtime - likely in the database?
-- Need an endpoint that will access the database and get the status of the job at any time. Should be relatively simply once I have the DB setup.
-- Make api key storage secure using OS-level storage
-    I think i remember doing this?
-- Validate the chat api key
-- Further steps: create UI for frontend ingestion, give it functionality to request status updates every 1-2 second
-
-- Support local ai models as far as frontend entering goes, should be fine honestly on the backend as long as it's openai formatted
-
-- Run the ollama check on startup
-        
-
-!TODO! Need to have better filtration for chat vs. embedding models
-!TODO! Need to allow for a user to use local for one but not the other model
-
-
 Flow for Database:
 App startup
 Backend starts and initializes SQLite automatically.
@@ -33,3 +16,14 @@ Backend starts and initializes SQLite automatically.
 - Ongoing schema evolution
 - New table/column later: add migration step tied to schema version.
 - Existing users upgrade automatically on next startup without manual DB setup.
+
+
+
+# Current Todos
+
+- Polish injestion UI
+- Validate chat API key after injestion
+- Better filtration for chat vs. embedding models
+- Allow usage of local for one but not both models
+- Run ollama check on startup
+- Design chat screen

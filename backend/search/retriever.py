@@ -1,4 +1,4 @@
-import faiss
+from usearch.index import Index
 import json
 import numpy as np
 from backend.config.config import build_client, FLOATS_PER_CHUNK, STORAGE_DIR
@@ -10,24 +10,23 @@ from backend.db.api_key_storage_helpers import get_api_key
 
 def retrieve(repo_id: str, question: str, top_k: int = 8) -> list[dict]:
     index, metadata =load_data(repo_id)
-    # Numpy converts the List to a 2D array of dimensions [1, FLOATS_PER_CHUNK] for the Faiss cosine comparison
-    embedded_question = np.array(call_api_question_chunks(question), dtype=np.float32).reshape(1, FLOATS_PER_CHUNK) 
-    faiss.normalize_L2(embedded_question)
-
-    distances, indices = index.search(embedded_question, top_k)
-
+    question_vector = np.array(
+        call_api_question_chunks(question), dtype=np.float32).reshape(FLOATS_PER_CHUNK)
+    matches = index.search(question_vector, top_k)
     responses = []
 
-    for i, position in enumerate(indices[0]):
-        if position == -1:
-            continue
-        responses.append({**metadata[position], "score": float(distances[0][i])})
+    for match in matches:
+        position = int(match.key)
+        responses.append({
+            **metadata[position],
+            "score": float(1.0 - match.distance),
+        })
 
-    return responses
+    
 
 
 def load_data(repo_id: str):
-    index = faiss.read_index(f"{STORAGE_DIR}/{repo_id}.index")
+    index = Index.restore(f"{STORAGE_DIR}/{repo_id}.usearch")
 
     with open(f"{STORAGE_DIR}/{repo_id}.json") as f:
         metadata = json.load(f)

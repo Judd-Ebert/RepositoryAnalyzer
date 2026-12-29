@@ -5,7 +5,7 @@ Go from vectors to searchable index
 
 from backend.config.config import FLOATS_PER_CHUNK, STORAGE_DIR
 
-import faiss
+from usearch.index import Index
 import hashlib
 import numpy as np
 import json
@@ -23,19 +23,17 @@ def build_index(chunks: list[dict], github_url:str):
             print(f"[INGEST][INDEX] Chunk {i} has an invalid embedding shape: {exc}", flush=True)
             raise
     
-    faiss.normalize_L2(chunks_array) #Normalizes all arrays for cosine similarity
-    print(f"[INGEST][INDEX] Normalized {len(chunks)} vectors with {FLOATS_PER_CHUNK} dimensions", flush=True)
-
-    index = faiss.IndexFlatIP(FLOATS_PER_CHUNK) #Index for searching
-    index.add(chunks_array)
-    print(f"[INGEST][INDEX] FAISS index contains {index.ntotal} vectors", flush=True)
+    index = Index(ndim=FLOATS_PER_CHUNK, metric="cos")
+    keys = np.arange(len(chunks), dtype=np.uint64)
+    index.add(keys, chunks_array)
+    print(f"[INGEST][INDEX] USearch index contains {len(chunks)} vectors", flush=True)
 
     repo_id = hashlib.md5(github_url.encode()).hexdigest()[:12]
     os.makedirs(STORAGE_DIR, exist_ok=True)
 
-    index_path = f"{STORAGE_DIR}/{repo_id}.index"
+    index_path = f"{STORAGE_DIR}/{repo_id}.usearch"
     metadata_path = f"{STORAGE_DIR}/{repo_id}.json"
-    faiss.write_index(index, index_path)
+    index.save(index_path)
     print(f"[INGEST][INDEX] Wrote FAISS index: {index_path}", flush=True)
 
     metadata = [
