@@ -28,13 +28,15 @@ export function Loading() {
         });
 
         const data = await response.json();
+        if (!isMounted) return;
         setJobStatus(data);
+        if (data.status === "completed" || data.status === "failed") return;
       } catch (error) {
         console.error("Error fetching job status:", error);
-      } finally {
-        if (isMounted) {
-          timeoutId = setTimeout(() => fetchJobStatus(jobId), 200);
-        }
+      }
+
+      if (isMounted) {
+        timeoutId = setTimeout(() => fetchJobStatus(jobId), 200);
       }
     };
 

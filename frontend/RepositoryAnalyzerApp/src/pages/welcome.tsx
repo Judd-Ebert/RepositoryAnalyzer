@@ -10,7 +10,7 @@ export default function Welcome() {
   const [embeddingApiKey, setEmbeddingApiKey] = useState("");
   const [chatApiKey, setChatApiKey] = useState("");
   const [error, setError] = useState("");
-  const [isToggled, setIsToggled] = useState(false);
+  const [isToggled, setIsToggled] = useState(true);
 
   const [localEmbeddingModelList, setLocalEmbeddingModelList] = useState<
     string[]
@@ -30,9 +30,9 @@ export default function Welcome() {
     Ollama: localChatModelList,
   };
 
-  const [embeddingProvider, setEmbeddingProvider] = useState("Ollama");
+  const [embeddingProvider, setEmbeddingProvider] = useState("OpenAI");
 
-  const [chatProvider, setChatProvider] = useState("Ollama");
+  const [chatProvider, setChatProvider] = useState("OpenAI");
 
   const [embeddingModel, setEmbeddingModel] = useState(
     "text-embedding-3-large",

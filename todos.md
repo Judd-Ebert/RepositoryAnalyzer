@@ -25,5 +25,4 @@ Backend starts and initializes SQLite automatically.
 - Validate chat API key after injestion
 - Better filtration for chat vs. embedding models
 - Allow usage of local for one but not both models
-- Run ollama check on startup
 - Design chat screen
